@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Albatrozz Connect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667085;--bd:#e3e6ea;--ac:#128c5a;--acx:#fff;--warn:#c2410c;--warnbg:#ffedd5;--okbg:#dcfce7;--ok:#166534;--nbg:#eef0f3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1d2125;--tx:#eceff2;--mut:#9aa4af;--bd:#2d333a;--ac:#34c183;--acx:#06281a;--warn:#fdba74;--warnbg:#3b2312;--okbg:#10321f;--ok:#86efac;--nbg:#2a3036;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1d2125;--tx:#eceff2;--mut:#9aa4af;--bd:#2d333a;--ac:#34c183;--acx:#06281a;--warn:#fdba74;--warnbg:#3b2312;--okbg:#10321f;--ok:#86efac;--nbg:#2a3036;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button,input,textarea{font:inherit;color:inherit}
+.tab,.chip,.btn{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer}
+.tab.on,.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.btn{border-radius:10px;padding:8px 12px}
+.btn.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.btn.dng{color:var(--warn)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.right{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:13px}
+.badge{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--nbg);white-space:nowrap}
+.badge.late{background:var(--warnbg);color:var(--warn)}.badge.ok{background:var(--okbg);color:var(--ok)}.badge.today{background:var(--ac);color:var(--acx)}
+textarea,input{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:9px 10px}
+textarea{min-height:84px;resize:vertical;margin:8px 0}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+label input,label textarea{margin-top:4px;color:var(--tx)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr);gap:6px}}
+.empty{text-align:center;color:var(--mut);padding:28px 10px}
+details{margin:12px 0}summary{cursor:pointer;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.hide{display:none}select{font:inherit;color:var(--tx);width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:9px 10px;margin-top:4px}.badge.st{background:var(--nbg)}.badge.buy{background:var(--okbg);color:var(--ok)}.badge.lost{background:var(--warnbg);color:var(--warn)}select.cardsel{width:auto;margin:0;padding:5px 8px;font-size:13px}
+.steps{display:flex;gap:6px;margin-top:8px}
+.steps .badge{border:0;cursor:pointer}
+.gate{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.gate .card{width:100%;max-width:380px;margin:0}.gate.hide{display:none}a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row sp"><h1>Albatrozz Connect</h1><div class="row"><span class="mut" id="acct"></span><button class="btn hide" id="outBtn">Sair</button></div></div>
+  <p class="sub">Cadastre seus clientes e acompanhe o pós-venda em 3, 15 e 30 dias.</p>
+  <div class="stats">
+    <div class="stat"><b id="sLate">0</b><span>Atrasados</span></div>
+    <div class="stat"><b id="sToday">0</b><span>Para hoje</span></div>
+    <div class="stat"><b id="sOpen">0</b><span>Orçamentos em aberto</span></div>
+    <div class="stat"><b id="sSold" style="font-size:17px;padding:3px 0">R$ 0,00</b><span>Total vendido</span></div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-tab="fu">Follow-ups</button>
+    <button class="tab" data-tab="cl">Clientes</button>
+    <button class="btn right" id="expBtn">⬇ Baixar Excel</button><button class="btn pri" id="newBtn">+ Novo cliente</button>
+  </div>
+
+  <section class="card hide" id="form">
+    <b id="formTitle">Novo cliente</b>
+    <div class="grid" style="margin-top:10px">
+      <label>Nome *<input id="fName" autocomplete="off"></label><label>Situação *<select id="fStatus"></select></label>
+      <label>WhatsApp (com DDD)<input id="fPhone" inputmode="tel" placeholder="51 99999-9999"></label>
+      <label>Produto / interesse<input id="fProd" autocomplete="off"></label><label>Como chegou até você<select id="fSource"></select></label>
+      <label><span id="valLbl">Valor (R$)</span><input id="fVal" inputmode="decimal" placeholder="0,00"></label>
+      <label>Data do 1º contato *<input id="fContact" type="date"></label><label>Aniversário do cliente<input id="fBday" type="date"></label><label id="boxDate">Data da compra *<input id="fDate" type="date"></label><label id="boxNext">Retornar para o cliente em<input id="fNext" type="date"></label><label id="boxLost">Motivo de não ter fechado<input id="fLost" placeholder="preço, prazo, concorrente…"></label>
+    </div>
+    <label>Observações<textarea id="fNotes" style="min-height:60px"></textarea></label>
+    <div class="row"><button class="btn pri" id="saveBtn">Salvar</button><button class="btn" id="cancelBtn">Cancelar</button></div>
+  </section>
+
+  <div id="fuBar" class="row" style="margin-bottom:10px">
+    <button class="chip on" data-f="due">Para enviar</button>
+    <button class="chip" data-f="next">Próximos</button>
+  </div>
+  <div id="clBar" class="hide row" style="margin-bottom:10px"><input id="search" placeholder="Buscar cliente ou produto…" style="flex:1;min-width:160px"><select id="stFilter" style="width:auto;margin:0"></select></div>
+
+  <div id="view"></div>
+
+  <details id="tplBox">
+    <summary>Editar mensagens padrão</summary>
+    <p class="mut">Use {nome} e {produto} para preencher automaticamente.</p>
+    <label>Após 3 dias<textarea id="t3"></textarea></label>
+    <label>Após 15 dias<textarea id="t15"></textarea></label>
+    <label>Após 30 dias<textarea id="t30"></textarea></label>
+    <label>Retorno de orçamento / contato<textarea id="tr"></textarea></label>
+    <label>Aniversário<textarea id="tb"></textarea></label>
+    <button class="btn pri" id="tplSave">Salvar mensagens</button>
+  </details>
+  <p class="mut" id="modeNote"></p>
+</div>
+<div class="gate hide" id="gate"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+
+<script>
+// >>> PREENCHA AQUI com os dados do seu projeto Supabase (Project Settings > API)
+const SUPABASE_URL='https://cqbqcnwbkbuwziwljosv.supabase.co',SUPABASE_KEY='sb_publishable_vo0CyxUb0yBZ_ZQKBAgR5Q_6BDUpUcK';
+const STEPS=[3,15,30],TPLK=[3,15,30,'r','b'];
+const ST={contato:'Entrou em contato',orc_pedido:'Pediu orçamento',orc_enviado:'Recebeu orçamento (não fechou)',negociando:'Em negociação',comprou:'Comprou',perdido:'Perdido'};
+const OPEN=['contato','orc_pedido','orc_enviado','negociando'];
+const SRC=['Instagram','WhatsApp','Indicação','Facebook','Google / Site','Loja / Presencial','Outro'];
+const st=c=>c.status||'comprou';
+const stCls=s=>s==='comprou'?'buy':s==='perdido'?'lost':'st';
+const DEF={3:"Oi {nome}, tudo bem? Passando para saber se está tudo certo com {produto}. Qualquer dúvida, estou à disposição!",
+15:"Oi {nome}! Já faz um tempinho que você está com {produto}. Como está sendo a experiência? Posso te ajudar em algo?",
+30:"Oi {nome}, tudo bem? Faz 1 mês desde a sua compra de {produto}. Ficou satisfeito(a)? Se precisar de algo ou quiser conhecer novidades, é só chamar!",
+b:"Parabéns, {nome}! 🎉 Feliz aniversário! Desejo muita saúde e conquistas. Um abraço!",
+r:"Oi {nome}, tudo bem? Conversamos sobre {produto}. Conseguiu avaliar? Posso tirar alguma dúvida ou ajustar o orçamento para você?"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let clients=[],tpl={...DEF},tab='fu',filter='due',editing=null,store=null,drafts={},delArm=null,msgOpen=null;
+
+/* ---------- datas ---------- */
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const addDays=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const diff=(a,b)=>Math.round((a-b)/864e5);
+const fmt=d=>d.toLocaleDateString('pt-BR');
+const money=v=>v===''||v==null||isNaN(v)?'':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+/* ---------- armazenamento ---------- */
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function localStore(){
+  const K='crm-clientes-v1';
+  const load=()=>{try{const j=JSON.parse(localStorage.getItem(K)||'{}');clients=j.clients||[];tpl={...DEF,...(j.tpl||{})}}catch(e){}};
+  const persist=()=>{try{localStorage.setItem(K,JSON.stringify({clients,tpl}))}catch(e){}};
+  load();
+  return {mode:'local',
+    save:async c=>{const i=clients.findIndex(x=>x.id===c.id);i>=0?clients[i]=c:clients.push(c);persist();render()},
+    del:async id=>{clients=clients.filter(x=>x.id!==id);persist();render()},
+    saveTpl:async t=>{tpl=t;persist()}};
+}
+function erroAuth(e){const m=String((e&&e.message)||e||'').toLowerCase(),c=String((e&&(e.code||e.error_code))||'').toLowerCase();
+  if(c.includes('over_email_send_rate_limit')||m.includes('rate limit'))return 'Muitos e-mails enviados em pouco tempo. Aguarde alguns minutos e tente de novo.';
+  if(m.includes('not authorized')||m.includes('not allowed'))return 'Este e-mail não pode receber a confirmação. O administrador precisa configurar o envio de e-mails no Supabase.';
+  if(c.includes('user_already_exists')||m.includes('already registered'))return 'Este e-mail já tem conta. Clique em Entrar.';
+  if(c.includes('weak_password')||m.includes('password'))return 'Senha fraca. Use pelo menos 8 caracteres, com letras e números.';
+  if(c.includes('email_address_invalid')||m.includes('invalid email')||m.includes('invalid format'))return 'E-mail inválido. Confira se digitou corretamente.';
+  if(c.includes('signup_disabled'))return 'O cadastro de novas contas está desativado.';
+  if(m.includes('fetch')||m.includes('network'))return 'Sem conexão com o servidor. Verifique a internet e tente de novo.';
+  if(m.includes('database error'))return 'Erro no banco de dados ao criar a conta. Avise o suporte.';
+  return 'Não foi possível concluir: '+((e&&e.message)||'erro desconhecido');}
+function gateShow(h){const g=$('#gate');g.innerHTML='<div class="card">'+h+'</div>';g.classList.remove('hide')}
+function loginScreen(sb){return new Promise(res=>{
+  gateShow(`<h2 style="margin:0 0 4px">Albatrozz Connect</h2><p class="mut" style="margin:0 0 14px">Entre ou crie sua conta. Teste grátis por 7 dias.</p>
+  <label>E-mail<input id="gEmail" type="email" autocomplete="email"></label>
+  <label>Senha (mínimo 6 caracteres)<input id="gPass" type="password" autocomplete="current-password"></label>
+  <div class="row"><button class="btn pri" id="gIn">Entrar</button><button class="btn" id="gUp">Criar conta</button></div>
+  <p class="mut"><a href="#" id="gForgot">Esqueci minha senha</a></p><p class="mut" id="gMsg"></p>`);
+  const msg=t=>{$('#gMsg').textContent=t},v=()=>[$('#gEmail').value.trim(),$('#gPass').value];
+  $('#gIn').onclick=async()=>{const [email,password]=v();if(!email||!password){msg('Informe o e-mail e a senha.');return}msg('Entrando…');
+    try{const {data,error}=await sb.auth.signInWithPassword({email,password});
+      if(error){msg(/invalid_credentials|invalid login/i.test((error.code||'')+error.message)?'E-mail ou senha incorretos.':/confirm/i.test(error.message)?'Confirme seu e-mail antes de entrar (veja a caixa de entrada e o spam).':erroAuth(error))}else res(data.session)}catch(e){msg(erroAuth(e))}};
+  $('#gUp').onclick=async()=>{const [email,password]=v();if(!email||password.length<6){msg('Informe o e-mail e uma senha com ao menos 6 caracteres.');return}msg('Criando conta…');
+    try{const {data,error}=await sb.auth.signUp({email,password,options:location.protocol.indexOf('http')===0?{emailRedirectTo:location.origin+location.pathname}:{}});
+      if(error)msg(erroAuth(error));
+      else if(data.session)res(data.session);
+      else if(data.user&&data.user.identities&&data.user.identities.length===0)msg('Este e-mail já tem conta. Clique em Entrar.');
+      else msg('Conta criada! Confirme seu e-mail (veja também o spam) e depois clique em Entrar.')}catch(e){msg(erroAuth(e))}};
+  $('#gForgot').onclick=async e=>{e.preventDefault();const [email]=v();if(!email){msg('Digite seu e-mail acima.');return}await sb.auth.resetPasswordForEmail(email,(location.protocol.indexOf('http')===0?{redirectTo:location.origin+location.pathname}:{}));msg('Se o e-mail existir, enviamos um link para redefinir a senha.')};
+})}
+async function initStore(){
+  if(SUPABASE_URL.indexOf('COLE_AQUI')===0||SUPABASE_KEY.indexOf('COLE_AQUI')===0){return localStore()}
+  const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){
+    gateShow('<h3 style="margin-top:0">Nova senha</h3><label>Nova senha<input id="gNew" type="password" autocomplete="new-password"></label><button class="btn pri" id="gSet">Salvar</button><p class="mut" id="gMsg"></p>');
+    $('#gSet').onclick=async()=>{const {error}=await sb.auth.updateUser({password:$('#gNew').value});if(error)$('#gMsg').textContent='Erro: '+error.message;else location.href=location.pathname};
+  }});
+  let {data:{session}}=await sb.auth.getSession();
+  while(!session){session=await loginScreen(sb)}
+  $('#gate').classList.add('hide');
+  const uid=session.user.id;
+  $('#outBtn').classList.remove('hide');
+  $('#outBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  const {data:p,error:pe}=await sb.from('perfis').select('status,teste_ate').maybeSingle();
+  if(!p){gateShow('<h3 style="margin-top:0">Conta sem perfil</h3><p class="mut">Sua conta foi criada, mas o perfil de acesso não foi gerado. Avise o suporte.</p>'+(pe?'<p class="mut">Detalhe técnico: '+esc(pe.message)+'</p>':'')+'<button class="btn" id="gOut">Sair</button>');$('#gOut').onclick=async()=>{await sb.auth.signOut();location.reload()};await new Promise(()=>{})}
+  const left=p?Math.ceil((new Date(p.teste_ate)-new Date())/864e5):0;
+  const ok=p&&(p.status==='ativa'||(p.status==='teste'&&left>0));
+  if(!ok){
+    gateShow('<h3 style="margin-top:0">Seu período de teste terminou</h3><p class="mut">Para continuar usando o Albatrozz Connect, ative sua assinatura. Seus dados continuam guardados.</p><button class="btn" id="gOut">Sair</button>');
+    $('#gOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+    await new Promise(()=>{});
+  }
+  $('#acct').textContent=(p.status==='ativa'?'Assinatura ativa':'Teste grátis: '+left+' dia'+(left>1?'s':''))+' · '+session.user.email;
+  const [r1,r2]=await Promise.all([sb.from('clientes').select('id,dados'),sb.from('config').select('templates').maybeSingle()]);
+  clients=(r1.data||[]).map(r=>({...r.dados,id:r.id}));
+  tpl={...DEF,...((r2.data&&r2.data.templates)||{})};
+  return {mode:'cloud',
+    save:async c=>{const {id,...r}=c;const i=clients.findIndex(x=>x.id===id);if(i>=0)clients[i]=c;else clients.push(c);render();
+      const {error}=await sb.from('clientes').upsert({user_id:uid,id,dados:r,atualizado_em:new Date().toISOString()});if(error)throw error},
+    del:async id=>{clients=clients.filter(x=>x.id!==id);render();const {error}=await sb.from('clientes').delete().eq('id',id);if(error)throw error},
+    saveTpl:async t=>{const {error}=await sb.from('config').upsert({user_id:uid,templates:t});if(error)throw error}};
+}
+
+/* ---------- lógica ---------- */
+const first=n=>String(n||'').trim().split(/\s+/)[0];
+const fill=(t,c)=>t.replace(/\{nome\}/g,first(c.name)).replace(/\{produto\}/g,c.product||'sua compra');
+function waUrl(c,msg){
+  let p=String(c.phone||'').replace(/\D/g,'');
+  if(p.length<=11)p='55'+p;
+  return 'https://wa.me/'+p+'?text='+encodeURIComponent(msg);
+}
+function pending(){
+  const t=today(),out=[];
+  clients.forEach(c=>{const z=st(c);if(c.birthday){const p=c.birthday.split('-'),y=t.getFullYear();let due=new Date(y,p[1]-1,p[2]);if(diff(due,t)<-3)due=new Date(y+1,p[1]-1,p[2]);const key='b'+due.getFullYear(),days=diff(due,t);if(days<=30&&!(c.done&&c.done[key]))out.push({c,s:key,due,days})}if(OPEN.includes(z)){if(c.nextContact&&!(c.done&&c.done.r)){const due=parse(c.nextContact);out.push({c,s:'r',due,days:diff(due,t)})}return}if(z!=='comprou'||!c.date)return;STEPS.forEach(s=>{
+    if(!(c.done&&c.done[s])){const due=addDays(parse(c.date),s);out.push({c,s,due,days:diff(due,t)})}})});
+  return out.sort((a,b)=>a.due-b.due);
+}
+function badge(days){
+  if(days<0)return `<span class="badge late">Atrasado há ${-days} dia${days<-1?'s':''}</span>`;
+  if(days===0)return '<span class="badge today">Hoje</span>';
+  return `<span class="badge">em ${days} dia${days>1?'s':''}</span>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const p=pending();
+  $('#sLate').textContent=p.filter(x=>x.days<0).length;
+  $('#sToday').textContent=p.filter(x=>x.days===0).length;
+  $('#sOpen').textContent=clients.filter(c=>OPEN.includes(st(c))).length;$('#sSold').textContent=money(clients.filter(c=>st(c)==='comprou').reduce((a,c)=>a+(Number(c.value)||0),0));
+  $('#modeNote').textContent=store&&store.mode==='local'?'Dados salvos apenas neste navegador.':'';
+  const v=$('#view');
+  if(tab==='fu'){
+    const list=p.filter(x=>filter==='due'?x.days<=0:x.days>0);
+    if(!list.length){v.innerHTML=`<div class="empty">${filter==='due'?'Nenhum follow-up para enviar agora. 🎉':'Nenhum follow-up futuro.'}</div>`;return}
+    v.innerHTML=list.map(x=>{
+      const k=x.c.id+'_'+x.s;
+      const msg=drafts[k]!=null?drafts[k]:fill(tpl[tk(x.s)],x.c);
+      return `<div class="card"><div class="row sp"><div><b>${esc(x.c.name)}</b>
+        <div class="mut">${String(x.s)[0]==='b'?'🎂 Aniversário em '+bd(x.c.birthday)+' · '+ST[st(x.c)]:x.s==='r'?'Retorno · '+ST[st(x.c)]+' · '+esc(x.c.product||'sem produto'):'Follow-up de '+x.s+' dias · '+esc(x.c.product||'sem produto')+' · compra em '+fmt(parse(x.c.date))}</div></div>${badge(x.days)}</div>
+        <textarea data-k="${k}">${esc(msg)}</textarea>
+        <div class="row"><button class="btn pri" data-act="wa" data-id="${x.c.id}" data-s="${x.s}" ${x.c.phone?'':'disabled'}>Enviar no WhatsApp</button>
+        <button class="btn" data-act="copy" data-k="${k}">Copiar</button>
+        <button class="btn right" data-act="done" data-id="${x.c.id}" data-s="${x.s}">Marcar como enviado</button></div></div>`}).join('');
+  }else{
+    const q=$('#search').value.trim().toLowerCase();
+    const sf=$('#stFilter').value;const list=clients.filter(c=>(!sf||st(c)===sf)&&(!q||(c.name+' '+(c.product||'')).toLowerCase().includes(q))).sort((a,b)=>(b.contactDate||b.date||'').localeCompare(a.contactDate||a.date||''));
+    if(!list.length){v.innerHTML='<div class="empty">Nenhum cliente cadastrado ainda. Clique em “+ Novo cliente”.</div>';return}
+    const t=today();
+    v.innerHTML=list.map(c=>{
+      const chips=st(c)!=='comprou'?(OPEN.includes(st(c))&&c.nextContact?`<button class="badge ${c.done&&c.done.r?'ok':diff(parse(c.nextContact),t)<0?'late':''}" data-act="done" data-id="${c.id}" data-s="r">${c.done&&c.done.r?'✓ ':''}Retorno ${fmt(parse(c.nextContact))}</button>`:''):STEPS.map(s=>{
+        const done=c.done&&c.done[s],days=c.date?diff(addDays(parse(c.date),s),t):0;
+        const cls=done?'ok':days<0?'late':days===0?'today':'';
+        return `<button class="badge ${cls}" data-act="done" data-id="${c.id}" data-s="${s}" title="Clique para marcar ou desmarcar">${done?'✓ ':''}${s} dias</button>`}).join('');
+      return `<div class="card"><div class="row sp"><div><b>${esc(c.name)}</b> <span class="badge ${stCls(st(c))}">${ST[st(c)]}</span>
+        <div class="mut">${esc(c.phone||'sem telefone')} · ${esc(c.product||'sem produto')}${c.value!==''&&c.value!=null?' · '+money(c.value):''} · ${c.date&&st(c)==='comprou'?fmt(parse(c.date)):(c.contactDate?'contato em '+fmt(parse(c.contactDate)):'')}${c.source?' · '+esc(c.source):''}${c.birthday?' · 🎂 '+bd(c.birthday):''}</div></div>
+        <div class="row"><button class="btn pri" data-act="wamsg" data-id="${c.id}" ${c.phone?'':'disabled title="Cadastre o WhatsApp do cliente"'}>WhatsApp</button><select class="cardsel" data-act="status" data-id="${c.id}">${statusOpts(st(c))}</select><button class="btn" data-act="edit" data-id="${c.id}">Editar</button>
+        <button class="btn dng" data-act="del" data-id="${c.id}">${delArm===c.id?'Confirmar?':'Excluir'}</button></div></div>
+        ${c.lostReason&&st(c)==='perdido'?`<div class="mut" style="margin-top:6px">Motivo: ${esc(c.lostReason)}</div>`:''}${c.notes?`<div class="mut" style="margin-top:6px">${esc(c.notes)}</div>`:''}
+        <div class="steps">${chips}</div>${msgOpen===c.id?`<textarea data-k="m_${c.id}">${esc(drafts['m_'+c.id]!=null?drafts['m_'+c.id]:'Oi '+first(c.name)+', tudo bem?')}</textarea><div class="row"><button class="btn pri" data-act="wasend" data-id="${c.id}">Abrir no WhatsApp</button><button class="btn" data-act="wamsg" data-id="${c.id}">Fechar</button></div>`:''}</div>`}).join('');
+  }
+}
+const bd=s=>{const p=s.split('-');return p[2]+'/'+p[1]};
+const tk=s=>String(s)[0]==='b'?'b':s;
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function statusOpts(v){return Object.keys(ST).map(k=>`<option value="${k}"${k===v?' selected':''}>${ST[k]}</option>`).join('')}
+function syncForm(){
+  const z=$('#fStatus').value,open=OPEN.includes(z);
+  $('#boxDate').classList.toggle('hide',z!=='comprou');
+  $('#boxNext').classList.toggle('hide',!open);
+  $('#boxLost').classList.toggle('hide',z!=='perdido');
+  $('#valLbl').textContent=z==='comprou'?'Valor da compra (R$)':'Valor do orçamento (R$)';
+  if(open&&!$('#fNext').value)$('#fNext').value=iso(addDays(today(),2));
+}
+function setupSelects(){
+  $('#fStatus').innerHTML=statusOpts('contato');
+  $('#fSource').innerHTML='<option value="">—</option>'+SRC.map(x=>`<option>${x}</option>`).join('');
+  $('#stFilter').innerHTML='<option value="">Todas as situações</option>'+Object.keys(ST).map(k=>`<option value="${k}">${ST[k]}</option>`).join('');
+  $('#fStatus').onchange=syncForm;$('#stFilter').onchange=render;
+}
+function fillTpl(){TPLK.forEach(s=>{const el=$('#t'+s);if(el&&document.activeElement!==el)el.value=tpl[s]})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ---------- formulário ---------- */
+function openForm(c){
+  editing=c?c.id:null;
+  $('#formTitle').textContent=c?'Editar cliente':'Novo cliente';
+  $('#fName').value=c?c.name:'';$('#fPhone').value=c?c.phone||'':'';
+  $('#fProd').value=c?c.product||'':'';$('#fVal').value=c&&c.value!==''&&c.value!=null?String(c.value).replace('.',','):'';
+  $('#fBday').value=c?c.birthday||'':'';$('#fStatus').value=c?st(c):'contato';$('#fSource').value=c?c.source||'':'';
+  $('#fContact').value=c?(c.contactDate||c.date||''):iso(today());
+  $('#fDate').value=c&&c.date?c.date:iso(today());$('#fNext').value=c?c.nextContact||'':'';$('#fLost').value=c?c.lostReason||'':'';
+  syncForm();
+  $('#fNotes').value=c?c.notes||'':'';
+  $('#form').classList.remove('hide');$('#fName').focus();
+}
+function closeForm(){$('#form').classList.add('hide');editing=null}
+async function saveClient(){
+  const name=$('#fName').value.trim(),z=$('#fStatus').value,contactDate=$('#fContact').value,old0=clients.find(x=>x.id===editing),date=z==='comprou'?$('#fDate').value:((old0&&old0.date)||'');
+  if(!name||!contactDate||(z==='comprou'&&!date)){toast('Preencha nome e as datas obrigatórias');return}
+  const old=clients.find(x=>x.id===editing);
+  const val=$('#fVal').value.trim().replace(/\./g,'').replace(',','.');
+  const c={id:editing||newId(),name,phone:$('#fPhone').value.trim(),product:$('#fProd').value.trim(),
+    value:val===''||isNaN(val)?'':Number(val),date,status:z,contactDate,birthday:$('#fBday').value,source:$('#fSource').value,nextContact:OPEN.includes(z)?$('#fNext').value:'',lostReason:z==='perdido'?$('#fLost').value.trim():'',notes:$('#fNotes').value.trim(),
+    done:old?{...(old.done||{}),...(old.nextContact!==(OPEN.includes(z)?$('#fNext').value:'')?{r:false}:{})}:{},createdAt:old?old.createdAt:Date.now()};
+  try{await store.save(c);closeForm();toast('Cliente salvo');if(store.mode==='local')render()}catch(e){toast('Não foi possível salvar')}
+}
+
+/* ---------- eventos ---------- */
+function setTab(t){
+  tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('#fuBar').classList.toggle('hide',t!=='fu');$('#clBar').classList.toggle('hide',t!=='cl');
+  $('#tplBox').classList.toggle('hide',t!=='fu');render();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('#newBtn').onclick=()=>openForm(null);
+$('#expBtn').onclick=async()=>{
+  if(!clients.length){toast('Nenhum cliente para exportar');return}
+  const f=d=>d?fmt(parse(d)):'';
+  const rows=clients.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(c=>{
+    const z=st(c),buy=z==='comprou'&&c.date;
+    const r={'Nome':c.name,'WhatsApp':c.phone||'','Situação':ST[z],'Produto / interesse':c.product||'','Valor (R$)':c.value===''||c.value==null?'':Number(c.value),'Origem':c.source||'','Aniversário':c.birthday?f(c.birthday):'','Data 1º contato':f(c.contactDate||c.date),'Data da compra':z==='comprou'?f(c.date):'','Retornar em':f(c.nextContact),'Motivo (perdido)':c.lostReason||''};
+    STEPS.forEach(s=>{r['Follow-up '+s+' dias']=buy?((c.done&&c.done[s])?'Enviado':'Pendente ('+fmt(addDays(parse(c.date),s))+')'):''});
+    r['Observações']=c.notes||'';return r});
+  try{
+    const dl=window.claude?await claude.use('downloads'):null;
+    if(dl||!window.claude){
+      const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();
+      ws['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.max(14,k.length+2)}));
+      XLSX.utils.book_append_sheet(wb,ws,'Clientes');
+      const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+      const fn='clientes-'+iso(today())+'.xlsx';if(dl)await dl.save({filename:fn,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=fn;a.click()}toast('Arquivo pronto');
+    }else{
+      const keys=Object.keys(rows[0]),tsv=[keys.join('\t')].concat(rows.map(r=>keys.map(k=>String(r[k]).replace(/[\t\n]/g,' ')).join('\t'))).join('\n');
+      await navigator.clipboard.writeText(tsv);toast('Copiado! Cole em uma planilha do Excel');
+    }
+  }catch(e){toast(e&&e.code==='dismissed'?'Download cancelado':'Não foi possível gerar o Excel')}
+};
+$('#cancelBtn').onclick=closeForm;
+$('#saveBtn').onclick=saveClient;
+$('#search').oninput=render;
+$('#view').addEventListener('change',async e=>{const s=e.target.closest('select[data-act="status"]');if(!s)return;const c=clients.find(x=>x.id===s.dataset.id);if(!c)return;const z=s.value,n={...c,status:z};if(z==='comprou'&&!c.date)n.date=iso(today());if(OPEN.includes(z)&&!c.nextContact){n.nextContact=iso(addDays(today(),2));n.done={...(c.done||{}),r:false}}try{await store.save(n);toast('Situação atualizada')}catch(_){toast('Erro ao salvar')}});
+$('#tplSave').onclick=async()=>{
+  const t={};TPLK.forEach(s=>t[s]=$('#t'+s).value.trim()||DEF[s]);
+  try{await store.saveTpl(t);tpl=t;drafts={};render();toast('Mensagens salvas')}catch(e){toast('Não foi possível salvar')}
+};
+$('#view').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)drafts[k]=e.target.value});
+$('#view').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const act=b.dataset.act,id=b.dataset.id,s=b.dataset.s,c=clients.find(x=>x.id===id);
+  if(act==='wamsg'){msgOpen=msgOpen===id?null:id;render()}else if(act==='wasend'&&c){const ta=document.querySelector(`textarea[data-k="m_${id}"]`);window.open(waUrl(c,ta?ta.value:''),'_blank','noopener')}else if(act==='wa'){
+    const ta=document.querySelector(`textarea[data-k="${id}_${s}"]`);
+    window.open(waUrl(c,ta?ta.value:fill(tpl[tk(s)],c)),'_blank','noopener');
+  }else if(act==='copy'){
+    const ta=document.querySelector(`textarea[data-k="${b.dataset.k}"]`);
+    try{await navigator.clipboard.writeText(ta.value)}catch(_){ta.select();document.execCommand('copy')}
+    toast('Mensagem copiada');
+  }else if(act==='done'&&c){
+    const d={...(c.done||{})};d[s]=!d[s];delete drafts[id+'_'+s];
+    try{await store.save({...c,done:d});if(d[s])toast('Marcado como enviado')}catch(_){toast('Erro ao salvar')}
+  }else if(act==='edit'&&c){openForm(c);window.scrollTo({top:0,behavior:'smooth'})}
+  else if(act==='del'){
+    if(delArm===id){delArm=null;try{await store.del(id);toast('Cliente excluído')}catch(_){toast('Erro ao excluir')}}
+    else{delArm=id;render();setTimeout(()=>{if(delArm===id){delArm=null;render()}},3000)}
+  }
+});
+
+(async()=>{
+  fillTpl();render();
+  setupSelects();store=await initStore();
+  fillTpl();render();
+})();
+</script>
+</body>
+</html>
